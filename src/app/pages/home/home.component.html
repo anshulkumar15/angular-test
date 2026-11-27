@@ -1,0 +1,125 @@
+<div class="page-container">
+  <!-- Welcome Banner -->
+  <div class="welcome-card">
+    <div class="welcome-content">
+      <div class="badge-row">
+        <span class="badge" [ngClass]="currentUser?.role === 'admin' ? 'badge-admin' : 'badge-member'">
+          {{ currentUser?.role | uppercase }} ROLE
+        </span>
+        <span class="timestamp-badge">📅 {{ currentUser?.username }}</span>
+      </div>
+      <h1 class="welcome-heading">Welcome, {{ currentUser?.username }}!</h1>
+      <p class="welcome-subtext">
+        You are authenticated and viewing the secured <strong>Home Page</strong>.
+        Accessible to all authenticated users (both admin and member roles).
+      </p>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Member Specific Tracking Card -->
+    <div class="card" *ngIf="currentUser?.role === 'member'">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="icon">📈</span>
+          <h3>Member Page Visit Tracker</h3>
+        </div>
+        <span class="status-pill status-active">Active Tracking</span>
+      </div>
+      <div class="card-body">
+        <p class="description">
+          As a user with the <strong>member</strong> role, your page visits are automatically tracked
+          and persisted into <code>localStorage</code> by the <code>VisitTrackerService</code>.
+        </p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-number">{{ memberVisits.length }}</span>
+            <span class="stat-label">Total Visits Logged</span>
+          </div>
+          <div class="stat-box" *ngIf="lastRecordedVisit">
+            <span class="stat-time">{{ lastRecordedVisit.visitedAt | date:'medium' }}</span>
+            <span class="stat-label">Last Visit Recorded</span>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-secondary" (click)="recordAnotherVisit()">
+            🔄 Record Another Page Visit
+          </button>
+        </div>
+
+        <div class="recent-visits" *ngIf="memberVisits.length > 0">
+          <h4>Your Recent Visits (Local Storage):</h4>
+          <ul class="visit-list">
+            <li *ngFor="let visit of memberVisits.slice(-5).reverse()" class="visit-item">
+              <span class="visit-route">{{ visit.page }}</span>
+              <span class="visit-date">{{ visit.visitedAt | date:'medium' }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Specific Navigation Card -->
+    <div class="card admin-spotlight" *ngIf="currentUser?.role === 'admin'">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="icon">📊</span>
+          <h3>Administrator Dashboard Access</h3>
+        </div>
+        <span class="badge badge-admin">ADMIN ONLY</span>
+      </div>
+      <div class="card-body">
+        <p class="description">
+          You are logged in as an <strong>Administrator</strong>. You have exclusive privilege to view the
+          <strong>Summary Page</strong>, which aggregates page visit counts and timestamps for every user,
+          and allows complete Local Storage CRUD activities.
+        </p>
+
+        <div class="admin-callout">
+          <p>
+            🛡️ <em>Secured route guard active: Non-admin users are prevented from accessing the Summary page.</em>
+          </p>
+          <button class="btn btn-primary btn-lg" (click)="goToSummary()">
+            Go To Summary Page &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info / System Status Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="icon">ℹ️</span>
+          <h3>Assessment Specifications</h3>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="specs-list">
+          <li>
+            <span class="check-icon">✓</span>
+            <span><strong>Routing:</strong> Three secured routes (<code>/login</code>, <code>/home</code>, <code>/summary</code>).</span>
+          </li>
+          <li>
+            <span class="check-icon">✓</span>
+            <span><strong>Authentication Service:</strong> Manages login/logout with initial credentials, sessions, and redirects.</span>
+          </li>
+          <li>
+            <span class="check-icon">✓</span>
+            <span><strong>Route Guard:</strong> Protects secured pages and enforces admin-only access for Summary.</span>
+          </li>
+          <li>
+            <span class="check-icon">✓</span>
+            <span><strong>Visit Tracker Service:</strong> Keeps track of page visits by users with role 'member'.</span>
+          </li>
+          <li>
+            <span class="check-icon">✓</span>
+            <span><strong>Local Storage CRUD:</strong> All credentials, sessions, and visit logs operate on local storage.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

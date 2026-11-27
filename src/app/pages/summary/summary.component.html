@@ -1,0 +1,287 @@
+<div class="summary-page">
+  <!-- Top Banner -->
+  <div class="page-header">
+    <div class="header-left">
+      <div class="badge badge-admin">ADMINISTRATOR VIEW</div>
+      <h1 class="page-title">Page Visit Summary</h1>
+      <p class="page-subtitle">
+        Lists the count and time of page visits for every user. All CRUD operations are persisted in <code>localStorage</code>.
+      </p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="onResetDefaultData()">
+        🔄 Reset Defaults
+      </button>
+      <button class="btn btn-danger" (click)="onClearAllVisits()" [disabled]="allVisits.length === 0">
+        🗑️ Clear All Visits
+      </button>
+    </div>
+  </div>
+
+  <!-- Feedback Toast / Alert -->
+  <div class="alert alert-success" *ngIf="actionMessage">
+    <span>✅ {{ actionMessage }}</span>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <span class="metric-icon">👥</span>
+      <div class="metric-info">
+        <span class="metric-value">{{ allUsers.length }}</span>
+        <span class="metric-label">Total Users in System</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-icon">📍</span>
+      <div class="metric-info">
+        <span class="metric-value">{{ allVisits.length }}</span>
+        <span class="metric-label">Total Visits Tracked</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <span class="metric-icon">🛡️</span>
+      <div class="metric-info">
+        <span class="metric-value">Active</span>
+        <span class="metric-label">Member Tracking Service</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Section: Summary Table of Every User -->
+  <div class="content-card">
+    <div class="card-header">
+      <div class="card-title-group">
+        <span class="icon">📋</span>
+        <h3>User Visit Summary</h3>
+      </div>
+      <span class="subtitle-tag">Required by Problem Statement: Count and Time of Page Visit for Every User</span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Visit Count</th>
+            <th>Last Visit Time</th>
+            <th>Visit Details & CRUD Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let summary of userSummaries" [class.highlight-row]="selectedUserSummary?.username === summary.username">
+            <td>
+              <div class="user-cell">
+                <span class="avatar-icon">👤</span>
+                <strong>{{ summary.username }}</strong>
+              </div>
+            </td>
+            <td>
+              <span class="badge" [ngClass]="summary.role === 'admin' ? 'badge-admin' : 'badge-member'">
+                {{ summary.role }}
+              </span>
+            </td>
+            <td>
+              <span class="count-pill" [class.zero]="summary.totalVisits === 0">
+                {{ summary.totalVisits }} {{ summary.totalVisits === 1 ? 'visit' : 'visits' }}
+              </span>
+            </td>
+            <td>
+              <span *ngIf="summary.lastVisitTime" class="time-text">
+                {{ summary.lastVisitTime | date:'medium' }}
+              </span>
+              <span *ngIf="!summary.lastVisitTime" class="time-none">
+                No visits recorded yet
+              </span>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button
+                  class="btn btn-sm btn-info"
+                  (click)="viewUserVisits(summary)"
+                  title="View timestamps and individual visits"
+                >
+                  🔍 View History ({{ summary.totalVisits }})
+                </button>
+                <button
+                  *ngIf="summary.totalVisits > 0"
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="onClearUserVisits(summary.username)"
+                  title="Clear visits for this user"
+                >
+                  Clear Visits
+                </button>
+                <button
+                  class="btn btn-sm btn-link-danger"
+                  (click)="onDeleteUser(summary.username)"
+                  title="Delete user from local storage"
+                >
+                  Delete User
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Detailed Visit History Drawer / Modal -->
+  <div class="detail-card" *ngIf="selectedUserSummary">
+    <div class="detail-header">
+      <div class="detail-title">
+        <span class="icon">⏱️</span>
+        <h3>Visit History for: <code>{{ selectedUserSummary.username }}</code></h3>
+        <span class="badge" [ngClass]="selectedUserSummary.role === 'admin' ? 'badge-admin' : 'badge-member'">
+          {{ selectedUserSummary.role }}
+        </span>
+      </div>
+      <button class="btn btn-sm btn-secondary" (click)="closeUserVisitsModal()">✕ Close</button>
+    </div>
+
+    <div class="detail-body">
+      <div *ngIf="selectedUserSummary.visitDetails.length === 0" class="empty-state">
+        <p>No visits recorded in local storage for this user yet.</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="selectedUserSummary.visitDetails.length > 0">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Visit ID</th>
+              <th>Page Visited</th>
+              <th>Exact Time (Date & Time)</th>
+              <th>Action (Local Storage CRUD)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let visit of selectedUserSummary.visitDetails; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td><code>{{ visit.id }}</code></td>
+              <td><span class="page-tag">{{ visit.page }}</span></td>
+              <td>{{ visit.visitedAt | date:'medium' }}</td>
+              <td>
+                <button
+                  class="btn btn-sm btn-danger"
+                  (click)="onDeleteVisit(visit.id)"
+                  title="Delete from local storage"
+                >
+                  🗑️ Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local Storage CRUD Activity Controls -->
+  <div class="crud-sections-grid">
+    <!-- CRUD: Add Page Visit -->
+    <div class="card crud-card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="icon">➕</span>
+          <h3>Local Storage CRUD: Record Page Visit</h3>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="crud-desc">
+          Add a visit record into <code>localStorage</code> to test count and time tracking.
+        </p>
+
+        <form (ngSubmit)="onCreateVisit()" class="crud-form">
+          <div class="form-group">
+            <label for="visitUser">Target User</label>
+            <select id="visitUser" [(ngModel)]="newVisitUser" name="visitUser" class="form-control">
+              <option *ngFor="let u of allUsers" [value]="u.username">
+                {{ u.username }} ({{ u.role }})
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="visitPage">Page Route</label>
+            <input
+              id="visitPage"
+              type="text"
+              [(ngModel)]="newVisitPage"
+              name="visitPage"
+              class="form-control"
+              placeholder="/home or /summary"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            💾 Save Visit Record to Local Storage
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- CRUD: Add New User to Local Storage -->
+    <div class="card crud-card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="icon">👤</span>
+          <h3>Local Storage CRUD: Create User</h3>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="crud-desc">
+          Register a new user directly into <code>localStorage</code> with a designated role.
+        </p>
+
+        <div class="alert alert-danger" *ngIf="userFormError">
+          {{ userFormError }}
+        </div>
+
+        <form (ngSubmit)="onAddUser()" class="crud-form">
+          <div class="form-group">
+            <label for="newUserUsername">Username / Email</label>
+            <input
+              id="newUserUsername"
+              type="text"
+              [(ngModel)]="newUserUsername"
+              name="newUserUsername"
+              class="form-control"
+              placeholder="e.g. member3@localhost"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="newUserPassword">Password</label>
+            <input
+              id="newUserPassword"
+              type="password"
+              [(ngModel)]="newUserPassword"
+              name="newUserPassword"
+              class="form-control"
+              placeholder="Enter password"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="newUserRole">Role</label>
+            <select id="newUserRole" [(ngModel)]="newUserRole" name="newUserRole" class="form-control">
+              <option value="member">member</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-success btn-block">
+            ➕ Add User to Local Storage
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

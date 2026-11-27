@@ -1,0 +1,36 @@
+<header class="app-navbar" *ngIf="currentUser">
+  <div class="nav-container">
+    <div class="brand">
+      <span class="brand-icon">🛡️</span>
+      <span class="brand-title">Angular Portal</span>
+    </div>
+
+    <nav class="nav-links">
+      <a routerLink="/home" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">🏠</span> Home
+      </a>
+      <a
+        *ngIf="currentUser.role === 'admin'"
+        routerLink="/summary"
+        routerLinkActive="active"
+        class="nav-item admin-tab"
+      >
+        <span class="nav-icon">📊</span> Summary
+        <span class="badge badge-admin">Admin Only</span>
+      </a>
+    </nav>
+
+    <div class="user-actions">
+      <div class="user-profile">
+        <span class="user-icon">👤</span>
+        <span class="username">{{ currentUser.username }}</span>
+        <span class="badge" [ngClass]="currentUser.role === 'admin' ? 'badge-admin' : 'badge-member'">
+          {{ currentUser.role | uppercase }}
+        </span>
+      </div>
+      <button class="btn btn-logout" (click)="logout()" title="Logout">
+        🚪 Sign Out
+      </button>
+    </div>
+  </div>
+</header>

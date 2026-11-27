@@ -1,0 +1,71 @@
+<div class="login-page-wrapper">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="app-icon">🔐</div>
+      <h2>Angular Assessment</h2>
+      <p class="subtitle">Secure Authentication Portal</p>
+    </div>
+
+    <!-- Alert / Error message -->
+    <div class="alert alert-danger" *ngIf="errorMessage">
+      <span>⚠️ {{ errorMessage }}</span>
+    </div>
+
+    <!-- Login form -->
+    <form (ngSubmit)="onLogin()" class="login-form">
+      <div class="form-group">
+        <label for="username">Email / Username</label>
+        <div class="input-wrapper">
+          <input
+            id="username"
+            name="username"
+            type="text"
+            [(ngModel)]="username"
+            placeholder="e.g. user1@localhost"
+            class="form-control"
+            required
+            autocomplete="username"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            [(ngModel)]="password"
+            placeholder="Enter password"
+            class="form-control"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">
+        Sign In
+      </button>
+    </form>
+
+    <!-- Quick Demo Credentials helper buttons for easy testing -->
+    <div class="demo-credentials-section">
+      <p class="demo-title">Click to autofill test credentials:</p>
+      <div class="demo-buttons">
+        <button
+          *ngFor="let u of demoUsers"
+          type="button"
+          class="btn-demo"
+          (click)="fillCredentials(u)"
+        >
+          <span class="demo-role" [ngClass]="u.role === 'admin' ? 'role-admin' : 'role-member'">
+            {{ u.role }}
+          </span>
+          <span class="demo-user">{{ u.username }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
